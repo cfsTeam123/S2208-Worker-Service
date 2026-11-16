@@ -63,8 +63,7 @@ namespace VerticalLiftWorker.Schedular
                     ContainerNo = Convert.ToInt32(reader["ContainerNo"]),
                     TrayNo = Convert.ToInt32(reader["TrayNo"]),
                     CellNo = Convert.ToInt32(reader["CellNo"]),
-
-                    Side = reader["Side"] as string ?? "",
+                    Side = Convert.ToInt32(reader["Side"]),
                     WorkerServiceStatus = reader["WorkerServiceStatus"] as string ?? "",
                     StatusCode = reader["StatusCode"] as string ?? "",
 

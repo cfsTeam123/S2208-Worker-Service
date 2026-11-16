@@ -11,7 +11,7 @@ namespace VLS.PLCTags
     {
         private static readonly object SyncRoot = new();
         private static Plc? plc;
-        private static string plcIp = "192.168.0.101";
+        private static string plcIp = "192.168.20.249";
         private static short rack;
         private static short slot = 1;
         private static CpuType cpuType = CpuType.S71500;

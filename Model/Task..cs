@@ -9,7 +9,7 @@ namespace Model.Tasks
         public int ContainerNo { get; set; }
         public int TrayNo { get; set; }
         public int CellNo { get; set; }
-        public string? Side { get; set; }
+        public int Side { get; set; }
         public string? WorkerServiceStatus { get; set; }
         public string? StatusCode { get; set; }
         public int ErrorCode { get; set; }

@@ -20,10 +20,33 @@ namespace VLS.PLCEquipment
             return tag.Tag;
         }
 
-        public void WriteExtractorCommand(string tagName, int value) {
-            PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), value);
-        
+        public void WriteExtractorCommand(string tagName, object value) {
+            switch (value) {
+
+                    case string stringValue:
+                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (string)value);
+                        break;
+                     
+                    case bool boolValue:
+                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (bool)value);
+                        break;
+
+                    case int intValue:
+                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), checked((short)intValue));
+                        break;
+
+                    
+                        
+                    default:
+                        throw new NotSupportedException($"Type '{value.GetType().Name}' is not supported for OPC UA writing.");
+                }            
+            
         }
+
+        // public void WriteExtractorCommandBool(string tagName, bool value) {
+        //     PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (bool)value);
+        // }
+       
 
         public int TaskStatus(string TagName)
         {

@@ -24,7 +24,7 @@ namespace VerticalLiftWorker.Services
                 //Location commmad to PLC to send extractor to the station
                 equipmentManager.WriteExtractorCommand("TrayNo", task.TrayNo);
                 equipmentManager.WriteExtractorCommand("CellNo", task.CellNo);
-                equipmentManager.WriteExtractorCommand("Side", int.TryParse(task.Side, out var side) ? side : 0);
+                equipmentManager.WriteExtractorCommand("Side",task.Side);
                 
                 //Send command to PLC to send extractor to the station
                 equipmentManager.WriteExtractorCommand("StartLoading", 1);
@@ -41,7 +41,7 @@ namespace VerticalLiftWorker.Services
                 //Location commmad to PLC to send extractor to the station
                 equipmentManager.WriteExtractorCommand("TrayNo", task.TrayNo);
                 equipmentManager.WriteExtractorCommand("CellNo", task.CellNo);
-                equipmentManager.WriteExtractorCommand("Side", int.TryParse(task.Side, out var side) ? side : 0);
+                equipmentManager.WriteExtractorCommand("Side", task.Side);
                 
                 //Send command to PLC to send extractor to the station
                 equipmentManager.WriteExtractorCommand("StartLoading", 1);

@@ -39,7 +39,7 @@ namespace VerticalLiftWorker.Services
                     }
                     else
                     {
-                       faultHandling(task.Id, task.VLSProcessOpr);
+                       //faultHandling(task.Id, task.VLSProcessOpr);
                     }
                 }
                 else
@@ -55,32 +55,29 @@ namespace VerticalLiftWorker.Services
                     {
                     //Location commmad to PLC to send extractor to the station
                     equipmentManager.WriteExtractorCommand(
-                        "TRAY", task.TrayNo);
-
+                        "SIDE",task.Side);
                     equipmentManager.WriteExtractorCommand(
-                        "SIDE",
-                        int.TryParse(task.Side, out var side) ? side : 0);
-
+                        "TRAY", task.TrayNo);
                     int cycleMode =
                         task.VLSProcessOpr == "Load" ? 1 : 2;
 
                     equipmentManager.WriteExtractorCommand("CYCLEMODE", cycleMode);
                     //equipmentManager.WriteExtractorCommand("StartLoading", 1);
-                    equipmentManager.WriteExtractorCommand("TRAYPICK", 1);
-                    equipmentManager.WriteExtractorCommand("FRONTDOOR", 0);
-                    equipmentManager.WriteExtractorCommand("BINHEIGHT", 0);
-                    equipmentManager.WriteExtractorCommand("STATION", 1);
+                    equipmentManager.WriteExtractorCommand("TRAYPICK", true);
+                    //equipmentManager.WriteExtractorCommand("FRONTDOOR", 0);
+                    //equipmentManager.WriteExtractorCommand("BINHEIGHT", 0);
+                    //equipmentManager.WriteExtractorCommand("STATION", 1);
                     }
 
                     else if(equipmentManager.TaskStatus("SystemHealthy") == 0
                     && equipmentManager.TaskStatus("Obstacle") == 0)
                     {
-                       faultHandling(task.Id, task.VLSProcessOpr);
+                       //faultHandling(task.Id, task.VLSProcessOpr);
                     }
 
                     else if (equipmentManager.TaskStatus("UnloadStationDn") == 1)
                     {
-                    UpdateTaskStatus(task.TaskProcessId, "OnStation");
+                        UpdateTaskStatus(task.TaskProcessId, "OnStation");
                     }
                   
                 }
@@ -105,7 +102,7 @@ namespace VerticalLiftWorker.Services
                     }
                     else
                     {
-                      faultHandling(task.Id, task.VLSProcessOpr);
+                      //faultHandling(task.Id, task.VLSProcessOpr);
                     }
                 }
                 else
@@ -124,23 +121,22 @@ namespace VerticalLiftWorker.Services
                         "TRAY", task.TrayNo);
 
                     equipmentManager.WriteExtractorCommand(
-                        "SIDE",
-                        int.TryParse(task.Side, out var side) ? side : 0);
+                        "SIDE", task.Side);
 
                     int cycleMode =
                         task.VLSProcessOpr == "Load" ? 1 : 2;
 
                     equipmentManager.WriteExtractorCommand("CYCLEMODE", cycleMode);
                    // equipmentManager.WriteExtractorCommand("STARTLOADING", 1);
-                    equipmentManager.WriteExtractorCommand("TRAYPLACE", 1);
-                    equipmentManager.WriteExtractorCommand("FRONTDOOR", 0);
-                    equipmentManager.WriteExtractorCommand("BINHEIGHT", 0);
+                    equipmentManager.WriteExtractorCommand("TRAYPLACE", true);
+                    //equipmentManager.WriteExtractorCommand("FRONTDOOR", 0);
+                    //equipmentManager.WriteExtractorCommand("BINHEIGHT", 0);
                     equipmentManager.WriteExtractorCommand("STATION", 1);
                     }
                     else if(equipmentManager.TaskStatus("SystemHealthy") == 0
                      && equipmentManager.TaskStatus("Obstacle") == 0)
                     {
-                        faultHandling(task.Id, task.VLSProcessOpr);
+                        // faultHandling(task.Id, task.VLSProcessOpr);
                     }
                     else if(equipmentManager.TaskStatus("LoadedToCellDn") == 1)
                     {
