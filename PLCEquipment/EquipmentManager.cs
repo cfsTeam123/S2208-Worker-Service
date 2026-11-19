@@ -56,9 +56,8 @@ namespace VLS.PLCEquipment
 
         public int ReadFaultRegister(string registerName)
         {
-            return PLCTags.PLCTags.ReadTagInt(
-                GetTagAddress(registerName),registerName
-            );
+            return Convert.ToInt16(PLCTags.PLCTags.ReadTag(registerName,registerName));
+        
         }
     }
 }

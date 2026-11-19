@@ -9,7 +9,7 @@ namespace VLS.PLCFaultHandling
     {
        // private readonly EquipementManager _equipmentManager;
         
-        private static void faultHandling(long taskId, string processOpr)
+        public static void faultHandling(long taskId, string processOpr)
         {
             var equipmentManager = new EquipementManager();
             // Get all fault registers from FaultRemedies
@@ -28,17 +28,17 @@ namespace VLS.PLCFaultHandling
                 string binaryValue = DecimalToBinary(faultValue);
 
                 // Check active fault bits
-                for (int bit = 0; bit < 32; bit++)
+                for (int bit = 0; bit < binaryValue.Length ; bit++)
                 {
                     if ((faultValue & (1 << bit)) == 0)
                         continue;
 
                     // Check whether fault is already recorded
-                    if (IsFaultAlreadyExists(register, bit))
+                    if (IsFaultAlreadyExists(register, bit+1))
                         continue;
 
                     // Get fault details from FaultRemedies
-                    var fault = GetFaultDetails(register, bit);
+                    var fault = GetFaultDetails(register, bit+1);
 
                     if (fault == null)
                         continue;
@@ -48,15 +48,15 @@ namespace VLS.PLCFaultHandling
                         register,
                         faultValue,
                         binaryValue,
-                        bit,
+                        bit+1,
                       fault.Value.Code,
-                        fault.Value.Description,
+                        processOpr,
                         fault.Value.Remedy
                     );
                 }
 
                 // Remove faults whose bits are no longer active
-                ClearResolvedFaults(register, faultValue);
+                //ClearResolvedFaults(register, faultValue);
             }
         }
 
@@ -104,18 +104,18 @@ namespace VLS.PLCFaultHandling
         }
 
         // Get fault details from FaultRemedies
-        private static (string Code, string Description, string Remedy)?
+        private static (string Code, string Remedy)?
             GetFaultDetails(string register, int bit)
         {
             using var connection =
                 new SqlConnection(GlobalData.ConnectionString);
 
             using var command = new SqlCommand(
-                @"SELECT TOP 1 Code, Description, Remedy
+                @"SELECT TOP 1 Code, Remedy
                 FROM dbo.FaultRemedies
                 WHERE Register = @Register
                     AND Bit = @Bit
-                ORDER BY MTransNo",
+                ORDER BY Id",
                 connection);
 
             command.Parameters.AddWithValue("@Register", register);
@@ -128,7 +128,6 @@ namespace VLS.PLCFaultHandling
 
             return (
                 reader["Code"].ToString()!,
-                reader["Description"].ToString()!,
                 reader["Remedy"].ToString()!
             );
         }
@@ -159,10 +158,10 @@ namespace VLS.PLCFaultHandling
             string binaryValue,
             int bit,
             string errorType,
-            string description,
+            string processOpr,
             string remedy)
         {
-            string errorDescription = $"{description} | Remedy: {remedy}";
+            string errorDescription = $"{remedy}";
             using var connection =
                 new SqlConnection(GlobalData.ConnectionString);
             connection.Open();
@@ -170,14 +169,14 @@ namespace VLS.PLCFaultHandling
             try
             {
                 string sql = @"
-                    INSERT INTO dbo.VLSError
+                    INSERT INTO [S1958VLS].[dbo].[VLSError]
                     (Register, ErrorValue, BinaryValue, Bit,
                     ErrorType, ErrorDesc, Operation, ErrorDate)
                     VALUES
                     (@Register, @ErrorValue, @BinaryValue, @Bit,
                     @ErrorType, @ErrorDesc, @Operation, @ErrorDate);
 
-                    INSERT INTO dbo.VLSErrorLog
+                    INSERT INTO [S1958VLS].[dbo].[VLSErorrLog]
                     (Register, ErrorValue, BinaryValue, Bit,
                     ErrorType, ErrorDesc, Operation, ErrorDate)
                     VALUES
@@ -190,7 +189,7 @@ namespace VLS.PLCFaultHandling
                 command.Parameters.AddWithValue("@Bit", bit);
                 command.Parameters.AddWithValue("@ErrorType", errorType);
                 command.Parameters.AddWithValue("@ErrorDesc", errorDescription);
-                command.Parameters.AddWithValue("@Operation", string.Empty);
+                command.Parameters.AddWithValue("@Operation", processOpr);
                 command.Parameters.AddWithValue("@ErrorDate", DateTime.Now);
                 command.ExecuteNonQuery();
                 transaction.Commit();
@@ -212,14 +211,25 @@ namespace VLS.PLCFaultHandling
             using var command = new SqlCommand(
                 @"DELETE FROM dbo.VLSError
                 WHERE Register = @Register
-                    AND ( (@FaultValue & POWER(CAST(2 AS BIGINT), Bit)) = 0 )",
+                    AND ( (@ErrorValue & POWER(CAST(2 AS BIGINT), Bit)) = 0 )",
                 connection);
 
             command.Parameters.AddWithValue("@Register", register);
-            command.Parameters.AddWithValue("@FaultValue", faultValue);
+            command.Parameters.AddWithValue("@ErrorValue", faultValue);
 
             connection.Open();
             command.ExecuteNonQuery();
         }
+       public static void TruncateTempTable()
+            {
+                using (SqlConnection connection = new SqlConnection(GlobalData.ConnectionString))
+                {
+                    using (SqlCommand command = new SqlCommand("TRUNCATE TABLE VLSError", connection))
+                    {
+                        connection.Open();
+                        command.ExecuteNonQuery();
+                    }
+                }
+            }
     }
 }

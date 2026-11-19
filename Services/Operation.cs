@@ -6,6 +6,7 @@ using VerticalLiftWorker.Schedular;
 using VLS.PLCEquipment;
 using ScheduledTask = Model.Tasks.ScheduledTask;
 using System.Diagnostics;
+using VLS.PLCFaultHandling;
 
 namespace VerticalLiftWorker.Services
 {
@@ -82,11 +83,16 @@ namespace VerticalLiftWorker.Services
                
                 else if(equipmentManager.TaskStatus("SystemHealthy") == 0) {
                              Debug.WriteLine("error: System is not healthy, cannot start operation.");
-                         //faultHandling(task.Id, task.VLSProcessOpr);
+                       FaultCheck.faultHandling(task.Id, task.VLSProcessOpr ?? "");
                 }
                   else if( equipmentManager.TaskStatus("Obstacle") == 1) {
                              Debug.WriteLine("Obstacle detected, waiting for obstacle to clear before starting operation.");
-                         //faultHandling(task.Id, task.VLSProcessOpr);
+                        // FaultCheck.faultHandling(task.Id, task.VLSProcessOpr);
+                }
+
+                if(equipmentManager.TaskStatus("SystemHealthy") == 1)
+                {
+                    FaultCheck.TruncateTempTable();
                 }
 
                 //initial give command to PLC to start the operation click on close door button on software to close the door and start the operation
