@@ -63,35 +63,36 @@ namespace VLS.PLCTags
             }
         }
 
-        public static object ReadTag(string tagName)
+        public static object ReadTag(string tagName, string PLCOpertion )
         {
             var address = GetAddress(tagName);
             var value = GetPlc().Read(address)
                 ?? throw new InvalidOperationException($"S7 returned null for tag '{tagName}'.");
-            Debug.WriteLine($"Read tag '{tagName}' at '{address}': {value}");
+            Debug.WriteLine($"Read tag '{tagName}' {PLCOpertion} at '{address}': {value}");
             return value;
         }
 
-        public static int ReadTagInt(string tagName) => Convert.ToInt32(ReadTag(tagName));
+        public static int ReadTagInt(string tagName, string PLCOpertion) => Convert.ToInt32(ReadTag(tagName, PLCOpertion));
 
-        public static Dictionary<string, object> ReadMultipleTags(params string[] tagNames)
+        public static Dictionary<string, object> ReadMultipleTags(string PLCOpertion, params string[] tagNames)
         {
             var results = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             foreach (var tagName in tagNames)
             {
                 if (tagList.ContainsKey(tagName))
-                    results[tagName] = ReadTag(tagName);
+                    results[tagName] = ReadTag(tagName, PLCOpertion);
             }
 
             return results;
         }
 
-        public static void WriteTag(string tagName, object value)
+        public static void WriteTag(string tagName, object value, string operation)
         {
             ArgumentNullException.ThrowIfNull(value);
             var address = GetAddress(tagName);
             GetPlc().Write(address, value);
-            Debug.WriteLine($"Wrote tag '{tagName}' at '{address}': {value}");
+            Debug.WriteLine($"Wrote tag '{tagName}', {operation}, at '{address}': {value}");
+            
         }
 
         private static string GetAddress(string tagName)

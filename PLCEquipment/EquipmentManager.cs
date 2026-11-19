@@ -24,15 +24,15 @@ namespace VLS.PLCEquipment
             switch (value) {
 
                     case string stringValue:
-                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (string)value);
+                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (string)value, tagName);
                         break;
                      
                     case bool boolValue:
-                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (bool)value);
+                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), (bool)value, tagName);
                         break;
 
                     case int intValue:
-                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), checked((short)intValue));
+                        PLCTags.PLCTags.WriteTag(GetTagAddress(tagName), checked((short)intValue), tagName);
                         break;
 
                     
@@ -50,14 +50,14 @@ namespace VLS.PLCEquipment
 
         public int TaskStatus(string TagName)
         {
-            return PLCTags.PLCTags.ReadTagInt(GetTagAddress(TagName));
+            return PLCTags.PLCTags.ReadTagInt(GetTagAddress(TagName),TagName);
         }
 
 
         public int ReadFaultRegister(string registerName)
         {
             return PLCTags.PLCTags.ReadTagInt(
-                GetTagAddress(registerName)
+                GetTagAddress(registerName),registerName
             );
         }
     }

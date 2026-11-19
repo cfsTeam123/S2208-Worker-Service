@@ -138,7 +138,7 @@ public class Bin
                 {
                     if (Fit(orientation, x, y, z, part.PartWeight)) // returns true when part fits the bin
                     {
-                        Dictionary<string, object> existing = null;
+                        Dictionary<string, object>? existing = null;
 
                         // Check if binNo already exists
                         foreach (var b in GlobalData.BinPartData)

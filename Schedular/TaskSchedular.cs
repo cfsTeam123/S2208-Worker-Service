@@ -22,7 +22,7 @@ namespace VerticalLiftWorker.Schedular
         }
 
       
-    public void ProcessTask()
+    public async Task ProcessTask()
 {
     var task = GetPendingTasks().FirstOrDefault();
 
@@ -35,7 +35,7 @@ namespace VerticalLiftWorker.Schedular
     Console.WriteLine($"Task found: {task.Id}");
     Console.WriteLine($"Task Status: {task.StatusCode}");
 
-    Operations.StartOperation(task, 0);
+    await Operations.StartOperation(task, 0);
 }
 
         private List<ScheduledTask> GetPendingTasks()

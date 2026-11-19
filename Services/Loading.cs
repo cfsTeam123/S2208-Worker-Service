@@ -9,6 +9,7 @@ namespace VerticalLiftWorker.Services
     {
         public static void StartLoading(ScheduledTask task, int closeDoorStatus = 0)
         {
+            
             if (task == null) throw new ArgumentNullException(nameof(task));
 
             var equipmentManager = new EquipementManager();

@@ -1,24 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "D:\\S1958 VL\\S1958-VLS new 2.0\\VerticalLiftWorker.csproj": {}
+    "D:\\SAGAR PROJECTS\\S1958-VLS-worker-service-latest\\VerticalLiftWorker.csproj": {}
   },
   "projects": {
-    "D:\\S1958 VL\\S1958-VLS new 2.0\\VerticalLiftWorker.csproj": {
+    "D:\\SAGAR PROJECTS\\S1958-VLS-worker-service-latest\\VerticalLiftWorker.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\S1958 VL\\S1958-VLS new 2.0\\VerticalLiftWorker.csproj",
+        "projectUniqueName": "D:\\SAGAR PROJECTS\\S1958-VLS-worker-service-latest\\VerticalLiftWorker.csproj",
         "projectName": "VerticalLiftWorker",
-        "projectPath": "D:\\S1958 VL\\S1958-VLS new 2.0\\VerticalLiftWorker.csproj",
-        "packagesPath": "C:\\Users\\CASPL10\\.nuget\\packages\\",
-        "outputPath": "D:\\S1958 VL\\S1958-VLS new 2.0\\obj\\",
+        "projectPath": "D:\\SAGAR PROJECTS\\S1958-VLS-worker-service-latest\\VerticalLiftWorker.csproj",
+        "packagesPath": "C:\\Users\\Software_6\\.nuget\\packages\\",
+        "outputPath": "D:\\SAGAR PROJECTS\\S1958-VLS-worker-service-latest\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\CASPL10\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Users\\Software_6\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -68,6 +64,10 @@
             "System.IO.Ports": {
               "target": "Package",
               "version": "[10.0.0, )"
+            },
+            "System.Security.Cryptography.Pkcs": {
+              "target": "Package",
+              "version": "[9.0.21, )"
             }
           },
           "imports": [
@@ -86,7 +86,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

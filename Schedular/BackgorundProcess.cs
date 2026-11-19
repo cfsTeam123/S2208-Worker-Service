@@ -25,7 +25,7 @@ public sealed class BackgorundProcess : BackgroundService
         {
             try
             {
-                _taskScheduler.ProcessTask();
+               await _taskScheduler.ProcessTask();
 
                 await Task.Delay(
                     TimeSpan.FromSeconds(1),
