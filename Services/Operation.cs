@@ -36,7 +36,7 @@ namespace VerticalLiftWorker.Services
                 )
                 {
                     
-                     //Location commmad to PLC to send extractor to the station
+                    //Location commmad to PLC to send extractor to the station
                     equipmentManager.WriteExtractorCommand("SIDE",task.Side);
                     equipmentManager.WriteExtractorCommand("TRAY", task.TrayNo);
                     int cycleMode = task.VLSProcessOpr == "Load" ? 1 : 2;

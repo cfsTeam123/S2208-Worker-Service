@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VerticalLiftWorker")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e58397b66fb05b3b529d085ec83031271d9f2125")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+01e7591e2e19d675d81aaed3ae7260f2e0f17752")]
 [assembly: System.Reflection.AssemblyProductAttribute("VerticalLiftWorker")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VerticalLiftWorker")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
