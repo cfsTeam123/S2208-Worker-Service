@@ -502,3 +502,12 @@ D:\SAGAR PROJECTS\S1958-VLS-worker-service-latest\obj\Debug\net10.0\refint\Verti
 D:\SAGAR PROJECTS\S1958-VLS-worker-service-latest\obj\Debug\net10.0\VerticalLiftWorker.pdb
 D:\SAGAR PROJECTS\S1958-VLS-worker-service-latest\obj\Debug\net10.0\VerticalLiftWorker.genruntimeconfig.cache
 D:\SAGAR PROJECTS\S1958-VLS-worker-service-latest\obj\Debug\net10.0\ref\VerticalLiftWorker.dll
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.csproj.AssemblyReference.cache
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.GeneratedMSBuildEditorConfig.editorconfig
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.AssemblyInfoInputs.cache
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.AssemblyInfo.cs
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.csproj.CoreCompileInputs.cache
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.sourcelink.json
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.dll
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\refint\VerticalLiftWorker.dll
+e:\Sagar\S2208-VLS-worker-service\obj\Debug\net10.0\VerticalLiftWorker.pdb

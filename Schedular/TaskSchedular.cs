@@ -20,28 +20,26 @@ namespace VerticalLiftWorker.Schedular
             _loading = loading;
             ///_unloading = unloading;
         }
-
       
-    public async Task ProcessTask()
-{
-    var task = GetPendingTasks().FirstOrDefault();
+        public async Task ProcessTask()
+        {
+            var task = GetPendingTasks().FirstOrDefault();
 
-    if (task == null)
-    {
-        Console.WriteLine("No pending task found.");
-        return;
-    }
+            if (task == null)
+            {
+                Console.WriteLine("No pending task found.");
+                return;
+            }
 
-    Console.WriteLine($"Task found: {task.Id}");
-    Console.WriteLine($"Task Status: {task.StatusCode}");
+            Console.WriteLine($"Task found: {task.Id}");
+            Console.WriteLine($"Task Status: {task.StatusCode}");
 
-    await Operations.StartOperation(task, 0);
-}
+            await Operations.StartOperation(task, 0);
+        }
 
         private List<ScheduledTask> GetPendingTasks()
         {
             var tasks = new List<ScheduledTask>();
-
             using var connection = new SqlConnection(_connectionString);
             using var command = new SqlCommand(
                 @"SELECT TOP 1 *
@@ -71,8 +69,8 @@ namespace VerticalLiftWorker.Schedular
                         ? 0
                         : Convert.ToInt32(reader["ErrorCode"]),
 
-                    ContainerCode = reader["ContainerCode"] as string ?? "",
-                    VerifyContainerCode = reader["VerifyContainerCode"] as string ?? "",
+                    BinBarcode = reader["BinBarcode"] as string ?? "",
+                    VerifyBinBarcode = reader["VerifyBinBarcode"] as string ?? "",
 
                     OpDateTime = reader["OpDateTime"] == DBNull.Value
                         ? default

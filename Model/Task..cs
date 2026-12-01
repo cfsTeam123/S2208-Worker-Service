@@ -12,9 +12,10 @@ namespace Model.Tasks
         public int Side { get; set; }
         public string? WorkerServiceStatus { get; set; }
         public string? StatusCode { get; set; }
+        public string? DoorStatus { get; set; }
         public int ErrorCode { get; set; }
-        public string? ContainerCode { get; set; }
-        public string? VerifyContainerCode { get; set; }
+        public string? BinBarcode { get; set; }
+        public string? VerifyBinBarcode { get; set; }
         public DateTime OpDateTime { get; set; }
         public DateTime ProcessStartDateTime { get; set; }
         public DateTime ProcessEndDateTime { get; set; }

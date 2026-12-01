@@ -14,7 +14,7 @@ namespace VerticalLiftWorker.Services
     {
         private static readonly HashSet<long> CapturedTaskWeights = new();
         private static readonly object WeightSync = new();
-       public static async Task StartOperation(ScheduledTask task, int closeDoorStatus = 0)
+        public static async Task StartOperation(ScheduledTask task, int closeDoorStatus = 0)
         {
             if (task == null) throw new ArgumentNullException(nameof(task));
 
@@ -42,7 +42,10 @@ namespace VerticalLiftWorker.Services
                     int cycleMode = task.VLSProcessOpr == "Load" ? 1 : 2;
                     equipmentManager.WriteExtractorCommand("CYCLEMODE", cycleMode);
                     //equipmentManager.WriteExtractorCommand("StartLoading", 1);
-                    //equipmentManager.WriteExtractorCommand("FRONTDOOR", 0);
+
+                    var DoorNo = await db.Tasks.Where(x => x.StatusCode == "OnStation" && x.DoorStatus == null)
+                    .OrderBy(x => x.BinNo) .FirstOrDefaultAsync();
+                    equipmentManager.WriteExtractorCommand("Door", DoorNo.CellNo);
                    
                   if (task.StatusCode == "InProcess")
                     {
@@ -94,13 +97,75 @@ namespace VerticalLiftWorker.Services
                 {
                     FaultCheck.TruncateTempTable();
                 }
+            }
+            else if (task.StatusCode == "OnStation" && task.DoorStatus == "0")
+            {
+                //this logic is if user has not sacnned all bins and physically closed a door the reopen the same door
+                
+                var nextTask = await db.Tasks
+                    .Where(x => x.StatusCode == "OnStation"
+                            && x.DoorStatus == "0")
+                    .OrderBy(x => x.BinNo)
+                    .FirstOrDefaultAsync();
 
-                //initial give command to PLC to start the operation click on close door button on software to close the door and start the operation
+                if (nextTask != null)
+                {
+                    int doorNo = nextTask.CellNo;
+                    //Reopen door 
+                    equipmentManager.WriteExtractorCommand("Door", doorNo);
+
+                    //update in db dorrstatus=1
+                    await UpdateDoorStatusAsync(nextTask.TaskProcessId, nextTask.CellNo , 1);
+                }
+            }
+            else if (task.StatusCode == "PartScanned" && task.DoorStatus == "1")
+            {
+                //this logic is once door is opend   Continuously check CloseDoor bit from PLC
+                 var DoorNo = await db.Tasks
+                    .Where(x => x.StatusCode == "OnStation"
+                            && x.DoorStatus == "1")
+                    .OrderBy(x => x.BinNo)
+                    .FirstOrDefaultAsync();
+                // Continuously check CloseDoor bit from PLC
+                if (equipmentManager.TaskStatus("Door"+ DoorNo.CellNo) == 0)
+                {
+                    // Update current task DoorStatus = 0
+                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo.CellNo, 0);
+
+                    // Get next OnStation task based on BinNo ASC
+                    var NextDoorNo = await db.Tasks
+                    .Where(x => x.StatusCode == "OnStation"
+                            && x.DoorStatus == null)
+                    .OrderBy(x => x.BinNo)
+                    .FirstOrDefaultAsync();
+
+                    if (NextDoorNo != null)
+                    {
+                        // Send next door command to PLC
+                        equipmentManager.WriteExtractorCommand("DOOR", NextDoorNo.CellNo);
+                         await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo.CellNo, 2);
+                    }
+                }
+            }
+            else if (task.StatusCode == "OnStation" && task.DoorStatus =="2")
+            {
+                //this logic is  once door is Closed, Continuously check open door  bit from PLC
+                 var DoorNo = await db.Tasks
+                    .Where(x => x.StatusCode == "OnStation"
+                            && x.DoorStatus == 2)
+                    .OrderBy(x => x.BinNo)
+                    .FirstOrDefaultAsync();
+                // Continuously check CloseDoor bit from PLC
+                if (equipmentManager.TaskStatus("Door"+ DoorNo.CellNo) == 1)
+                {
+                    // Update current task DoorStatus = 1
+                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo.CellNo, 1);
+                }
             }
             
         }
 
-      public static async Task<int?> GetDistinctHeightAsync()
+        public static async Task<int?> GetDistinctHeightAsync()
         {
             using var connection =
                 new SqlConnection(GlobalData.ConnectionString);
@@ -109,8 +174,8 @@ namespace VerticalLiftWorker.Services
 
             string query = @"
                 SELECT DISTINCT TOP 1 LM.Height
-                FROM [S1958VLS].[dbo].[Task] T
-                INNER JOIN [S1958VLS].[dbo].[LocationMaster] LM
+                FROM [S2208VLS].[dbo].[Task] T
+                INNER JOIN [S2208VLS].[dbo].[LocationMaster] LM
                     ON T.Side = LM.Side
                     AND T.TrayNo = LM.TrayNo
                 WHERE T.TaskProcessId IS NOT NULL
@@ -159,35 +224,18 @@ namespace VerticalLiftWorker.Services
             }
         }
 
-        private static async Task LoadCellWeightUpdateAsync(ScheduledTask task)
+        private static async Task UpdateDoorStatusAsync( int taskProcessId, int CellNo, int doorStatus)
         {
-            const string portName = "COM1";
-            const int baudRate = 9600;
-            var weightCapture = new WeightCaputing(portName, baudRate);
-
-            try
+            using (var db = new S2208VLSContext())
             {
-                var reading = await weightCapture.CaptureWeightAsync(
-                    TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+                var task = await db.Tasks
+                    .FirstOrDefaultAsync(x => x.TaskProcessId == taskProcessId && x.CellNo == CellNo);
 
-                Console.WriteLine(
-                    $"Captured weight {reading.Weight} from tray {task.TrayNo} at station for task {task.Id}.");
-
-                // Persist reading.Weight with the tray/task update when that repository is available.
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
-                or InvalidOperationException or FormatException or TimeoutException)
-            {
-                Console.Error.WriteLine(
-                    $"Unable to capture weight from {portName} for tray {task.TrayNo}: {exception.Message}");
-            }
-        }
-
-        private static bool TryMarkWeightAsCaptured(long taskId)
-        {
-            lock (WeightSync)
-            {
-                return CapturedTaskWeights.Add(taskId);
+                if (task != null)
+                {
+                    task.DoorStatus = doorStatus;
+                    await db.SaveChangesAsync();
+                }
             }
         }
     }
