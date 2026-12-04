@@ -6,6 +6,7 @@ namespace Model.Tasks
         public int TaskProcessId { get; set; }
         public int ToolSetId { get; set; }
         public int VerticalLiftNo { get; set; }
+        public int DoorNo { get; set; }
         public int ContainerNo { get; set; }
         public int TrayNo { get; set; }
         public int CellNo { get; set; }

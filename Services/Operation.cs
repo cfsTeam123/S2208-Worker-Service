@@ -43,9 +43,7 @@ namespace VerticalLiftWorker.Services
                     equipmentManager.WriteExtractorCommand("CYCLEMODE", cycleMode);
                     //equipmentManager.WriteExtractorCommand("StartLoading", 1);
 
-                    var DoorNo = await db.Tasks.Where(x => x.StatusCode == "OnStation" && x.DoorStatus == null)
-                    .OrderBy(x => x.BinNo) .FirstOrDefaultAsync();
-                    equipmentManager.WriteExtractorCommand("Door", DoorNo.CellNo);
+                    var doorNo = task.DoorNo;
                    
                   if (task.StatusCode == "InProcess")
                     {
@@ -102,64 +100,53 @@ namespace VerticalLiftWorker.Services
             {
                 //this logic is if user has not sacnned all bins and physically closed a door the reopen the same door
                 
-                var nextTask = await db.Tasks
-                    .Where(x => x.StatusCode == "OnStation"
-                            && x.DoorStatus == "0")
-                    .OrderBy(x => x.BinNo)
-                    .FirstOrDefaultAsync();
+                var nextTask = task.DoorNo; // Assuming NextDoorNo is a property of the task object
 
                 if (nextTask != null)
                 {
-                    int doorNo = nextTask.CellNo;
+                    int doorNo = nextTask;
                     //Reopen door 
                     equipmentManager.WriteExtractorCommand("Door", doorNo);
 
                     //update in db dorrstatus=1
-                    await UpdateDoorStatusAsync(nextTask.TaskProcessId, nextTask.CellNo , 1);
+                    await UpdateDoorStatusAsync(task.TaskProcessId, task.CellNo , 1);
                 }
             }
             else if (task.StatusCode == "PartScanned" && task.DoorStatus == "1")
             {
                 //this logic is once door is opend   Continuously check CloseDoor bit from PLC
-                 var DoorNo = await db.Tasks
-                    .Where(x => x.StatusCode == "OnStation"
-                            && x.DoorStatus == "1")
-                    .OrderBy(x => x.BinNo)
-                    .FirstOrDefaultAsync();
+                 var DoorNo = task.DoorNo;
                 // Continuously check CloseDoor bit from PLC
-                if (equipmentManager.TaskStatus("Door"+ DoorNo.CellNo) == 0)
+                if (equipmentManager.TaskStatus("Door"+ DoorNo) == 0)
                 {
                     // Update current task DoorStatus = 0
-                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo.CellNo, 0);
+                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo, 0);
 
                     // Get next OnStation task based on BinNo ASC
-                    var NextDoorNo = await db.Tasks
-                    .Where(x => x.StatusCode == "OnStation"
-                            && x.DoorStatus == null)
-                    .OrderBy(x => x.BinNo)
-                    .FirstOrDefaultAsync();
+                    // var NextDoorNo = await db.Tasks
+                    // .Where(x => x.StatusCode == "OnStation"
+                    //         && x.DoorStatus == null)
+                    // .OrderBy(x => x.BinNo)
+                    // .FirstOrDefaultAsync();
+                    var NextDoorNo = task.DoorNo; // Assuming NextDoorNo is a property of the task object
 
                     if (NextDoorNo != null)
                     {
                         // Send next door command to PLC
-                        equipmentManager.WriteExtractorCommand("DOOR", NextDoorNo.CellNo);
-                         await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo.CellNo, 2);
+                        equipmentManager.WriteExtractorCommand("DOOR", task.DoorNo);
+                         await UpdateDoorStatusAsync(task.TaskProcessId, task.DoorNo, 2);
                     }
                 }
             }
             else if (task.StatusCode == "OnStation" && task.DoorStatus =="2")
             {
                 //this logic is  once door is Closed, Continuously check open door  bit from PLC
-                 var DoorNo = await db.Tasks
-                    .Where(x => x.StatusCode == "OnStation"
-                            && x.DoorStatus == 2)
-                    .OrderBy(x => x.BinNo)
-                    .FirstOrDefaultAsync();
+                 var DoorNo = task.DoorNo;
                 // Continuously check CloseDoor bit from PLC
-                if (equipmentManager.TaskStatus("Door"+ DoorNo.CellNo) == 1)
+                if (equipmentManager.TaskStatus("Door"+ DoorNo) == 1)
                 {
                     // Update current task DoorStatus = 1
-                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo.CellNo, 1);
+                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo, 1);
                 }
             }
             
@@ -226,17 +213,27 @@ namespace VerticalLiftWorker.Services
 
         private static async Task UpdateDoorStatusAsync( int taskProcessId, int CellNo, int doorStatus)
         {
-            using (var db = new S2208VLSContext())
-            {
-                var task = await db.Tasks
-                    .FirstOrDefaultAsync(x => x.TaskProcessId == taskProcessId && x.CellNo == CellNo);
+            using var connection =
+                new SqlConnection(GlobalData.ConnectionString);
 
-                if (task != null)
-                {
-                    task.DoorStatus = doorStatus;
-                    await db.SaveChangesAsync();
-                }
-            }
+            using var command = new SqlCommand(
+                @"UPDATE dbo.[Task]
+                SET DoorStatus = @doorStatus
+                WHERE TaskProcessId = @TaskProcessId AND CellNo = @CellNo",
+                connection);
+
+            command.Parameters.Add(
+                "@doorStatus", SqlDbType.Int).Value = doorStatus;
+
+            command.Parameters.Add(
+                "@TaskProcessId", SqlDbType.BigInt).Value = taskProcessId;
+
+            command.Parameters.Add(
+                "@CellNo", SqlDbType.Int).Value = CellNo;
+
+            connection.Open();
+
+            int rowsAffected = command.ExecuteNonQuery();
         }
     }
 }

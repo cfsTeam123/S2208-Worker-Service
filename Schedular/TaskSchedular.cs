@@ -10,7 +10,7 @@ namespace VerticalLiftWorker.Schedular
 {
     public sealed class TaskScheduler
     {
-        private readonly string _connectionString;
+        public readonly string _connectionString;
         private readonly Loading _loading;
         ///private readonly Unloading _unloading;
 
@@ -37,7 +37,7 @@ namespace VerticalLiftWorker.Schedular
             await Operations.StartOperation(task, 0);
         }
 
-        private List<ScheduledTask> GetPendingTasks()
+        public List<ScheduledTask> GetPendingTasks()
         {
             var tasks = new List<ScheduledTask>();
             using var connection = new SqlConnection(_connectionString);
@@ -61,6 +61,7 @@ namespace VerticalLiftWorker.Schedular
                     ContainerNo = Convert.ToInt32(reader["ContainerNo"]),
                     TrayNo = Convert.ToInt32(reader["TrayNo"]),
                     CellNo = Convert.ToInt32(reader["CellNo"]),
+                    DoorNo = Convert.ToInt32(reader["DoorNo"]),
                     Side = Convert.ToInt32(reader["Side"]),
                     WorkerServiceStatus = reader["WorkerServiceStatus"] as string ?? "",
                     StatusCode = reader["StatusCode"] as string ?? "",
