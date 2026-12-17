@@ -7,6 +7,7 @@ using VLS.PLCEquipment;
 using ScheduledTask = Model.Tasks.ScheduledTask;
 using System.Diagnostics;
 using VLS.PLCFaultHandling;
+using MyTaskScheduler = VerticalLiftWorker.Schedular.TaskScheduler;
 
 namespace VerticalLiftWorker.Services
 {
@@ -31,7 +32,7 @@ namespace VerticalLiftWorker.Services
                     && equipmentManager.TaskStatus("HMICONTROL") == 0
                     && equipmentManager.TaskStatus("UnloadStationDn") == 0
                     && equipmentManager.TaskStatus("LoadedToCellDn") == 0
-                    && equipmentManager.TaskStatus("TraylockStatus") == 0
+                   // && equipmentManager.TaskStatus("TraylockStatus") == 0
                     && equipmentManager.TaskStatus("AutoMode") == 1
                 )
                 {
@@ -43,7 +44,6 @@ namespace VerticalLiftWorker.Services
                     equipmentManager.WriteExtractorCommand("CYCLEMODE", cycleMode);
                     //equipmentManager.WriteExtractorCommand("StartLoading", 1);
 
-                    var doorNo = task.DoorNo;
                    
                   if (task.StatusCode == "InProcess")
                     {
@@ -58,6 +58,10 @@ namespace VerticalLiftWorker.Services
                     }
                     else if (task.StatusCode == "Pending")
                     {
+                         var doorNo = task.CellNo;
+                        equipmentManager.WriteExtractorCommand("Door" + doorNo, 1);
+                        await UpdateDoorStatusAsync(task.TaskProcessId, doorNo, 2);
+
                         equipmentManager.WriteExtractorCommand("BINHEIGHT", 0);
                         equipmentManager.WriteExtractorCommand("TRAYPICK", true);
                     }
@@ -100,24 +104,38 @@ namespace VerticalLiftWorker.Services
             {
                 //this logic is if user has not sacnned all bins and physically closed a door the reopen the same door
                 
-                var nextTask = task.DoorNo; // Assuming NextDoorNo is a property of the task object
+                var nextTask = task.CellNo; // Assuming NextDoorNo is a property of the task object
 
-                if (nextTask != null)
+                if (nextTask !=0)
                 {
                     int doorNo = nextTask;
                     //Reopen door 
-                    equipmentManager.WriteExtractorCommand("Door", doorNo);
+                    equipmentManager.WriteExtractorCommand("Door" + doorNo, 1);
 
                     //update in db dorrstatus=1
-                    await UpdateDoorStatusAsync(task.TaskProcessId, task.CellNo , 1);
+                    await UpdateDoorStatusAsync(task.TaskProcessId, task.CellNo , 2);
+                }
+            }
+             else if (task.StatusCode == "OnStation" && task.DoorStatus == "1")
+            {
+                var DoorNo = task.CellNo; // Assuming NextDoorNo is a property of the task object
+                if (DoorNo !=0)
+                {
+
+                 if (equipmentManager.TaskStatus("ReadDoor"+ DoorNo) == 0)
+                {
+                    // Update current task DoorStatus = 1
+                    await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo, 0);
+                }   
+                   
                 }
             }
             else if (task.StatusCode == "PartScanned" && task.DoorStatus == "1")
             {
                 //this logic is once door is opend   Continuously check CloseDoor bit from PLC
-                 var DoorNo = task.DoorNo;
+                 var DoorNo = task.CellNo;
                 // Continuously check CloseDoor bit from PLC
-                if (equipmentManager.TaskStatus("Door"+ DoorNo) == 0)
+                if (equipmentManager.TaskStatus("ReadDoor"+ DoorNo) == 0)
                 {
                     // Update current task DoorStatus = 0
                     await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo, 0);
@@ -128,25 +146,44 @@ namespace VerticalLiftWorker.Services
                     //         && x.DoorStatus == null)
                     // .OrderBy(x => x.BinNo)
                     // .FirstOrDefaultAsync();
-                    var NextDoorNo = task.DoorNo; // Assuming NextDoorNo is a property of the task object
+                    
+                 List<ScheduledTask> tasks =
+                 MyTaskScheduler.GetPendingTasks(GlobalData.ConnectionString);
 
-                    if (NextDoorNo != null)
+            var nextTask = MyTaskScheduler
+            .GetPendingTasks(GlobalData.ConnectionString)
+            .FirstOrDefault();
+
+            var NextDoorNo = nextTask?.CellNo ?? 0; // Assuming NextDoorNo is a property of the task object
+
+                    if (nextTask != null && NextDoorNo != 0)
                     {
                         // Send next door command to PLC
-                        equipmentManager.WriteExtractorCommand("DOOR", task.DoorNo);
-                         await UpdateDoorStatusAsync(task.TaskProcessId, task.DoorNo, 2);
+                        equipmentManager.WriteExtractorCommand("Door" + NextDoorNo, 1);
+                         await UpdateDoorStatusAsync(task.TaskProcessId, (int)NextDoorNo , 2);
                     }
+                    // else
+                    // {
+                    //     // No next task found, update to inprocess
+                    //     UpdateTaskStatus(task.TaskProcessId, "InProcess");
+                    // }
                 }
             }
-            else if (task.StatusCode == "OnStation" && task.DoorStatus =="2")
+            else if (task.StatusCode == "OnStation" && task.DoorStatus == "2")
             {
                 //this logic is  once door is Closed, Continuously check open door  bit from PLC
-                 var DoorNo = task.DoorNo;
+                 var DoorNo = task.CellNo;
                 // Continuously check CloseDoor bit from PLC
-                if (equipmentManager.TaskStatus("Door"+ DoorNo) == 1)
+                if (equipmentManager.TaskStatus("ReadDoor"+ DoorNo) == 1)
                 {
                     // Update current task DoorStatus = 1
                     await UpdateDoorStatusAsync(task.TaskProcessId, DoorNo, 1);
+                }                                                                                                                                                                                                                                                                       
+                else
+                {
+                    
+                        equipmentManager.WriteExtractorCommand("Door" + DoorNo, 1);
+                    
                 }
             }
             

@@ -23,7 +23,7 @@ namespace VerticalLiftWorker.Schedular
       
         public async Task ProcessTask()
         {
-            var task = GetPendingTasks().FirstOrDefault();
+            var task = GetPendingTasks(_connectionString).FirstOrDefault();
 
             if (task == null)
             {
@@ -37,15 +37,32 @@ namespace VerticalLiftWorker.Schedular
             await Operations.StartOperation(task, 0);
         }
 
-        public List<ScheduledTask> GetPendingTasks()
+        public static List<ScheduledTask> GetPendingTasks(string connectionString)
         {
             var tasks = new List<ScheduledTask>();
-            using var connection = new SqlConnection(_connectionString);
+            using var connection = new SqlConnection(connectionString);
             using var command = new SqlCommand(
                 @"SELECT TOP 1 *
-                FROM dbo.[Task]
-                WHERE StatusCode IN ('Pending', 'Inprocess')
-                ORDER BY Id",
+                    FROM dbo.[Task]
+                    WHERE StatusCode IN ('Pending', 'Inprocess', 'OnStation', 'PartScanned')
+                    AND NOT (
+                        StatusCode = 'PartScanned'
+                        AND DoorStatus = 0
+                    )
+                    ORDER BY
+                        CASE
+                            WHEN StatusCode = 'PartScanned' AND DoorStatus = 1 THEN 1
+                            WHEN StatusCode = 'OnStation' THEN 2
+                            WHEN StatusCode = 'PartScanned' AND DoorStatus IS NULL THEN 3
+                            WHEN StatusCode = 'Pending' THEN 4
+                            WHEN StatusCode = 'Inprocess' THEN 5
+                            ELSE 6
+                        END,
+                        CASE
+                            WHEN StatusCode = 'Pending' THEN CellNo
+                            WHEN StatusCode = 'OnStation' THEN CellNo
+                            WHEN StatusCode = 'PartScanned' THEN -CellNo
+                        END ASC;",
                 connection);
             connection.Open();
 
@@ -54,23 +71,32 @@ namespace VerticalLiftWorker.Schedular
             {
                 tasks.Add(new ScheduledTask
                 {
-                    Id = Convert.ToInt64(reader["Id"]),
-                    TaskProcessId = Convert.ToInt32(reader["TaskProcessId"]),
-                    ToolSetId = Convert.ToInt32(reader["ToolSetId"]),
-                    VerticalLiftNo = Convert.ToInt32(reader["VerticalLiftNo"]),
-                    ContainerNo = Convert.ToInt32(reader["ContainerNo"]),
-                    TrayNo = Convert.ToInt32(reader["TrayNo"]),
-                    CellNo = Convert.ToInt32(reader["CellNo"]),
-                    DoorNo = Convert.ToInt32(reader["DoorNo"]),
-                    Side = Convert.ToInt32(reader["Side"]),
+                    Id = reader["Id"] == DBNull.Value ? 0 : Convert.ToInt64(reader["Id"]),
+
+                    TaskProcessId = reader["TaskProcessId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["TaskProcessId"]),
+
+                    // ToolSetId = reader["ToolSetId"] == DBNull.Value ? 0 : Convert.ToInt32(reader["ToolSetId"]),
+
+                    VerticalLiftNo = reader["VerticalLiftNo"] == DBNull.Value ? 0 : Convert.ToInt32(reader["VerticalLiftNo"]),
+
+                    ContainerNo = reader["ContainerNo"] == DBNull.Value ? 0 : Convert.ToInt32(reader["ContainerNo"]),
+
+                    TrayNo = reader["TrayNo"] == DBNull.Value ? 0 : Convert.ToInt32(reader["TrayNo"]),
+
+
+                    CellNo = reader["CellNo"] == DBNull.Value ? 0 : Convert.ToInt32(reader["CellNo"]),
+
+                    Side = reader["Side"] == DBNull.Value ? 0 : Convert.ToInt32(reader["Side"]),
+
                     WorkerServiceStatus = reader["WorkerServiceStatus"] as string ?? "",
+
+                    DoorStatus = reader["DoorStatus"] as string ?? "",
+
+
                     StatusCode = reader["StatusCode"] as string ?? "",
 
-                    ErrorCode = reader["ErrorCode"] == DBNull.Value
-                        ? 0
-                        : Convert.ToInt32(reader["ErrorCode"]),
-
                     BinBarcode = reader["BinBarcode"] as string ?? "",
+
                     VerifyBinBarcode = reader["VerifyBinBarcode"] as string ?? "",
 
                     OpDateTime = reader["OpDateTime"] == DBNull.Value

@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\Services\\Operation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Services\\Operation.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\Schedular\\TaskSchedular.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Schedular\\TaskSchedular.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 297,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Operation.cs",
+              "DocumentMoniker": "D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\Services\\Operation.cs",
+              "RelativeDocumentMoniker": "Services\\Operation.cs",
+              "ToolTip": "D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\Services\\Operation.cs",
+              "RelativeToolTip": "Services\\Operation.cs",
+              "ViewState": "AgIAAIwAAAAAAAAAAAAkwJQAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T08:39:34.466Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "TaskSchedular.cs",
+              "DocumentMoniker": "D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\Schedular\\TaskSchedular.cs",
+              "RelativeDocumentMoniker": "Schedular\\TaskSchedular.cs",
+              "ToolTip": "D:\\SAGAR PROJECTS\\S2208-VLS-worker-service\\Schedular\\TaskSchedular.cs",
+              "RelativeToolTip": "Schedular\\TaskSchedular.cs",
+              "ViewState": "AgIAAEIAAAAAAAAAAAAUwFUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-07T08:42:33.011Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -169,14 +169,14 @@ namespace VLS.PLCFaultHandling
             try
             {
                 string sql = @"
-                    INSERT INTO [S1958VLS].[dbo].[VLSError]
+                    INSERT INTO [S2208VLS].[dbo].[VLSError]
                     (Register, ErrorValue, BinaryValue, Bit,
                     ErrorType, ErrorDesc, Operation, ErrorDate)
                     VALUES
                     (@Register, @ErrorValue, @BinaryValue, @Bit,
                     @ErrorType, @ErrorDesc, @Operation, @ErrorDate);
 
-                    INSERT INTO [S1958VLS].[dbo].[VLSErorrLog]
+                    INSERT INTO [S2208VLS].[dbo].[VLSErrorLog]
                     (Register, ErrorValue, BinaryValue, Bit,
                     ErrorType, ErrorDesc, Operation, ErrorDate)
                     VALUES
